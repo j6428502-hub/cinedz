@@ -179,7 +179,8 @@ async function goHome(e){
     document.getElementById("content").innerHTML=
       (mine.length?`<section class="row"><h2>🎬 أفلام <span>أضفتها أنت</span></h2><div class="grid">${mine.map(m=>`
         <article class="card">${m.poster?`<img src="${esc(m.poster)}" alt="">`:`<img alt="">`}
-        <div class="info"><h3>${esc(m.title)}</h3><div class="sub"><span>${esc(m.year||"")}</span></div></div></article>`).join("")}</div></section>`:"")+
+        <div class="info"><h3>${esc(m.title)}</h3><div class="sub"><span>${esc(m.year||"")}</span></div>
+        ${m.trailer?`<a class="btn" style="margin-top:10px;padding:8px 16px;font-size:14px" href="${esc(m.trailer)}" target="_blank" rel="noopener">▶ الإعلان</a>`:""}</div></article>`).join("")}</div></section>`:"")+
       row("🔥 <span>الأكثر رواجًا</span> هذا الأسبوع",trend.results)+
       row("🎬 أفلام <span>شائعة</span>",[...popular.results,...popular2.results])+
       row("🏆 الأعلى <span>تقييمًا</span>",top.results)+
@@ -308,6 +309,7 @@ function showAdmin(){
   <label>رابط البوستر</label><input id="adm-poster" placeholder="https://...">
   <label>السنة</label><input id="adm-year" placeholder="2026">
   <label>القصة</label><textarea id="adm-overview" rows="3"></textarea>
+  <label>رابط الإعلان الرسمي (YouTube)</label><input id="adm-trailer" placeholder="https://www.youtube.com/watch?v=...">
   <br><button class="btn" onclick="addMyMovie()">إضافة الفيلم</button>
   ${mine.length?`<h3 style="margin-top:26px">أفلامي المضافة</h3><div class="grid" style="margin-top:14px">${mine.map((m,i)=>`
     <article class="card">${m.poster?`<img src="${esc(m.poster)}" alt="">`:`<img alt="">`}
@@ -323,7 +325,8 @@ function addMyMovie(){
   const mine=myMovies();
   mine.push({title,poster:document.getElementById("adm-poster").value.trim(),
     year:document.getElementById("adm-year").value.trim(),
-    overview:document.getElementById("adm-overview").value.trim()});
+    overview:document.getElementById("adm-overview").value.trim(),
+    trailer:document.getElementById("adm-trailer").value.trim()});
   localStorage.setItem("cinedz_my_movies",JSON.stringify(mine));
   showAdmin();
 }
