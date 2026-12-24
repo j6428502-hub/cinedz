@@ -63,6 +63,13 @@ main{padding:10px 4vw 60px}
 .providers img{width:44px;height:44px;border-radius:10px}
 .trailer{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:16px}
 footer{padding:28px 4vw;border-top:1px solid #232a42;color:var(--muted);font-size:14px;line-height:1.9;text-align:center}
+.panel{background:var(--card);border-radius:16px;padding:24px;margin-top:30px}
+.panel h2{margin-bottom:16px}
+.panel label{display:block;margin:12px 0 6px;color:var(--muted)}
+.panel input,.panel textarea,.panel select{width:100%;background:var(--card2);border:1px solid #2a3352;color:#fff;border-radius:10px;padding:11px 14px;font:inherit}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--card2);border-radius:14px;padding:18px;text-align:center}
+.stat b{font-size:28px;color:var(--accent);display:block}
 @media(max-width:640px){nav{display:none}.hero{min-height:52vh}.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px}}
 </style>
 </head>
@@ -74,6 +81,8 @@ footer{padding:28px 4vw;border-top:1px solid #232a42;color:var(--muted);font-siz
 <button id="nav-movie" onclick="browse('movie')">أفلام</button>
 <button id="nav-tv" onclick="browse('tv')">مسلسلات</button>
 <button id="nav-list" onclick="showWatchlist()">قائمتي ⭐</button>
+<button onclick="showAdmin()">لوحة التحكم</button>
+<button onclick="showMembership()">العضوية</button>
 </nav>
 <form class="search" id="search-form">
 <input id="search-input" type="search" placeholder="ابحث عن فيلم أو مسلسل…">
@@ -279,6 +288,66 @@ function closeModal(){
   document.getElementById("sheet").innerHTML="";
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+function myMovies(){return JSON.parse(localStorage.getItem("cinedz_my_movies")||"[]");}
+function showAdmin(){
+  setNav("");
+  const mine=myMovies();
+  document.getElementById("content").innerHTML=`
+  <section class="panel"><h2>🛠️ لوحة التحكم</h2>
+  <div class="stats">
+    <div class="stat"><b>${mine.length}</b>فيلم أضفته</div>
+    <div class="stat"><b>${watchlist.length}</b>في قائمتك</div>
+    <div class="stat"><b>TMDB</b>مصدر البيانات</div>
+  </div>
+  <h3>إضافة فيلم</h3>
+  <label>اسم الفيلم</label><input id="adm-title" placeholder="مثال: فيلمي الأول">
+  <label>رابط البوستر</label><input id="adm-poster" placeholder="https://...">
+  <label>السنة</label><input id="adm-year" placeholder="2026">
+  <label>القصة</label><textarea id="adm-overview" rows="3"></textarea>
+  <br><button class="btn" onclick="addMyMovie()">إضافة الفيلم</button>
+  ${mine.length?`<h3 style="margin-top:26px">أفلامي المضافة</h3><div class="grid" style="margin-top:14px">${mine.map((m,i)=>`
+    <article class="card">${m.poster?`<img src="${esc(m.poster)}" alt="">`:`<img alt="">`}
+    <div class="info"><h3>${esc(m.title)}</h3><div class="sub"><span>${esc(m.year||"")}</span></div>
+    <button class="btn ghost" style="margin-top:10px;padding:7px 14px;font-size:13px" onclick="removeMyMovie(${i})">حذف</button></div></article>`).join("")}</div>`:""}
+  </section>`;
+  setStatus("");
+  window.scrollTo({top:document.querySelector("main").offsetTop-70,behavior:"smooth"});
+}
+function addMyMovie(){
+  const title=document.getElementById("adm-title").value.trim();
+  if(!title){alert("اكتب اسم الفيلم أولًا");return;}
+  const mine=myMovies();
+  mine.push({title,poster:document.getElementById("adm-poster").value.trim(),
+    year:document.getElementById("adm-year").value.trim(),
+    overview:document.getElementById("adm-overview").value.trim()});
+  localStorage.setItem("cinedz_my_movies",JSON.stringify(mine));
+  showAdmin();
+}
+function removeMyMovie(i){
+  const mine=myMovies();mine.splice(i,1);
+  localStorage.setItem("cinedz_my_movies",JSON.stringify(mine));
+  showAdmin();
+}
+function showMembership(){
+  setNav("");
+  const user=localStorage.getItem("cinedz_member")||"";
+  document.getElementById("content").innerHTML=`
+  <section class="panel"><h2>👤 العضوية</h2>
+  ${user?`<p style="line-height:1.9">أهلًا بك، <b>${esc(user)}</b>. عضويتك مفعّلة على هذا الجهاز، وقائمتك محفوظة.</p>
+  <br><button class="btn ghost" onclick="localStorage.removeItem('cinedz_member');showMembership()">تسجيل الخروج</button>`
+  :`<label>الاسم</label><input id="mem-name" placeholder="اسمك">
+  <label>البريد الإلكتروني</label><input id="mem-email" type="email" placeholder="you@email.com">
+  <br><button class="btn" onclick="joinMembership()">إنشاء حساب</button>`}
+  </section>`;
+  setStatus("");
+  window.scrollTo({top:document.querySelector("main").offsetTop-70,behavior:"smooth"});
+}
+function joinMembership(){
+  const name=document.getElementById("mem-name").value.trim();
+  if(!name){alert("اكتب اسمك أولًا");return;}
+  localStorage.setItem("cinedz_member",name);
+  showMembership();
+}
 loadGenres();
 goHome();
 </script>
