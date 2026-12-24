@@ -160,16 +160,21 @@ async function goHome(e){
   if(e)e.preventDefault();
   setNav("nav-home");document.getElementById("search-input").value="";setStatus("جارٍ جلب الأفلام…");
   try{
-    const [trend,popular,top,now,tv]=await Promise.all([
-      api("/trending/all/week"),api("/movie/popular"),api("/movie/top_rated"),
-      api("/movie/now_playing"),api("/tv/popular")]);
+    const [trend,popular,popular2,top,now,upcoming,arabic,tv,tvTop]=await Promise.all([
+      api("/trending/all/week"),api("/movie/popular"),api("/movie/popular",{page:2}),
+      api("/movie/top_rated"),api("/movie/now_playing"),api("/movie/upcoming"),
+      api("/discover/movie",{with_original_language:"ar",sort_by:"popularity.desc"}),
+      api("/tv/popular"),api("/tv/top_rated")]);
     startHero(trend.results);
     document.getElementById("content").innerHTML=
-      row("🔥 <span>الأكثر رواجًا</span> هذا الأسبوع",trend.results.slice(0,18))+
-      row("🎬 أفلام <span>شائعة</span>",popular.results.slice(0,18))+
-      row("🏆 الأعلى <span>تقييمًا</span>",top.results.slice(0,18))+
-      row("🍿 يُعرض <span>الآن</span>",now.results.slice(0,18))+
-      row("📺 مسلسلات <span>شائعة</span>",tv.results.slice(0,18));
+      row("🔥 <span>الأكثر رواجًا</span> هذا الأسبوع",trend.results)+
+      row("🎬 أفلام <span>شائعة</span>",[...popular.results,...popular2.results])+
+      row("🏆 الأعلى <span>تقييمًا</span>",top.results)+
+      row("🍿 يُعرض <span>الآن</span>",now.results)+
+      row("🎞️ أفلام <span>عربية</span>",arabic.results)+
+      row("📅 قادمة <span>قريبًا</span>",upcoming.results)+
+      row("📺 مسلسلات <span>شائعة</span>",tv.results)+
+      row("⭐ مسلسلات <span>الأعلى تقييمًا</span>",tvTop.results);
     setStatus("");
   }catch(err){setStatus("حدث خطأ في جلب البيانات. تحقق من الاتصال وحاول مجددًا.");}
 }
