@@ -175,7 +175,11 @@ async function goHome(e){
       api("/discover/movie",{with_original_language:"ar",sort_by:"popularity.desc"}),
       api("/tv/popular"),api("/tv/top_rated")]);
     startHero(trend.results);
+    const mine=myMovies();
     document.getElementById("content").innerHTML=
+      (mine.length?`<section class="row"><h2>🎬 أفلام <span>أضفتها أنت</span></h2><div class="grid">${mine.map(m=>`
+        <article class="card">${m.poster?`<img src="${esc(m.poster)}" alt="">`:`<img alt="">`}
+        <div class="info"><h3>${esc(m.title)}</h3><div class="sub"><span>${esc(m.year||"")}</span></div></div></article>`).join("")}</div></section>`:"")+
       row("🔥 <span>الأكثر رواجًا</span> هذا الأسبوع",trend.results)+
       row("🎬 أفلام <span>شائعة</span>",[...popular.results,...popular2.results])+
       row("🏆 الأعلى <span>تقييمًا</span>",top.results)+
