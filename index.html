@@ -136,7 +136,7 @@ function setNav(id){
 function setStatus(t){document.getElementById("status").textContent=t||"";}
 function showHero(i){
   heroIdx=i;const m=heroItems[i];if(!m)return;
-  document.getElementById("hero").style.backgroundImage=`url(${IMG_BIG}${m.backdrop_path||m.poster_path})`;
+  document.getElementById("hero").style.backgroundImage=`linear-gradient(to top,#0b0e17 4%,rgba(11,14,23,.78) 50%,rgba(11,14,23,.88)),url(${IMG_BIG}${m.backdrop_path||m.poster_path})`;
   document.getElementById("hero-title").textContent=titleOf(m);
   document.getElementById("hero-meta").innerHTML=`<span class="rate">★ ${m.vote_average?.toFixed(1)}</span><span>${dateOf(m)}</span><span>${typeOf(m)==="tv"?"مسلسل":"فيلم"}</span>`;
   document.getElementById("hero-overview").textContent=m.overview||"";
