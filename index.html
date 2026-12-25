@@ -116,7 +116,7 @@ async function api(path,params={}){
   const q=new URLSearchParams({api_key:API_KEY,language:"ar",...params});
   for(const base of [BASE,"https://api.tmdb.org/3"]){
     try{
-      const res=await fetch(base+path+"?"+q);
+      const res=await fetch(base+path+"?"+q,{signal:AbortSignal.timeout(8000)});
       if(res.ok)return res.json();
     }catch(e){}
   }
@@ -169,11 +169,14 @@ async function goHome(e){
   if(e)e.preventDefault();
   setNav("nav-home");document.getElementById("search-input").value="";setStatus("جارٍ جلب الأفلام…");
   try{
-    const [trend,popular,popular2,top,now,upcoming,arabic,tv,tvTop]=await Promise.all([
+    const settled=await Promise.allSettled([
       api("/trending/all/week"),api("/movie/popular"),api("/movie/popular",{page:2}),
       api("/movie/top_rated"),api("/movie/now_playing"),api("/movie/upcoming"),
       api("/discover/movie",{with_original_language:"ar",sort_by:"popularity.desc"}),
       api("/tv/popular"),api("/tv/top_rated")]);
+    const [trend,popular,popular2,top,now,upcoming,arabic,tv,tvTop]=
+      settled.map(r=>r.status==="fulfilled"?r.value:{results:[]});
+    if(!trend.results.length&&!popular.results.length)throw new Error("offline");
     startHero(trend.results);
     const mine=myMovies();
     document.getElementById("content").innerHTML=
